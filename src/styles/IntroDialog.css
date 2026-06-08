@@ -1,0 +1,32 @@
+.intro-dialog {
+  width: 800px;
+  display: flex;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  gap: 16px;
+  display: flex;
+  position: relative;
+  z-index: 1001;
+}
+
+.dialog-column {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialog-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.dialog-content {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
