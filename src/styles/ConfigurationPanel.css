@@ -13,3 +13,14 @@
     font-size: 14px;
     font-weight: 500;
 }
+
+.configuration-panel .button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.configuration-panel button {
+    min-width: 96px;
+    padding: 6px 10px;
+}
