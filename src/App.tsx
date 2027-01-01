@@ -165,13 +165,14 @@ function App() : React.JSX.Element {
   const handleStackUp = () => addStool("up");
   const handleStackSide = () => addStool("side");
 
-  const flipSelected = (axis: "x" | "z", angle: number) => {
+  const flipSelected = (axis: "x" | "y", angle: number) => {
     if (!stoolSize) return;
     dispatch({ type: 'edit', stools: rotateStools(stools, selectedIds, axis, angle, stoolSize) });
   };
 
   const handleFlipTop = () => flipSelected("x", Math.PI);
-  const handleFlipSide = () => flipSelected("z", Math.PI / 2);
+  // Y points up, so the stool turns on the spot and stays flat
+  const handleFlipSide = () => flipSelected("y", Math.PI / 2);
 
   const selectedStools = stools.filter((stool) => selectedIds.includes(stool.id));
   const canUngroup = selectedStools.some((stool) => stool.groupId !== null);

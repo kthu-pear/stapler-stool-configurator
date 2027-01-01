@@ -79,12 +79,12 @@ export function withGroupMembers(stools: Stool[], ids: number[]): number[] {
 export function rotateStools(
   stools: Stool[],
   selectedIds: number[],
-  axis: 'x' | 'z',
+  axis: 'x' | 'y',
   angle: number,
   size: Vec3,
 ): Stool[] {
   const turn = new THREE.Quaternion().setFromAxisAngle(
-    new THREE.Vector3(axis === 'x' ? 1 : 0, 0, axis === 'z' ? 1 : 0),
+    new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, 0),
     angle,
   );
 
