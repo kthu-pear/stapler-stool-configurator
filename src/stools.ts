@@ -35,7 +35,7 @@ function overlaps(a: THREE.Box3, b: THREE.Box3): boolean {
   );
 }
 
-/** Find the first free spot above or beside the anchor, moving past any stool in the way. */
+/** Find the first free spot for a copy of the anchor above or beside it, moving past any stool in the way. */
 export function findVacantPosition(
   stools: Stool[],
   anchor: Stool | undefined,
@@ -46,20 +46,22 @@ export function findVacantPosition(
 
   const boxes = stools.map((stool) => stoolBox(stool, size));
   const anchorBox = stoolBox(anchor, size);
+  const { rotation } = anchor;
+  const halfWidth = rotatedSize(size, rotation)[0] / 2;
   const position: Vec3 = direction === 'up'
     ? [anchor.position[0], anchorBox.max.y, anchor.position[2]]
-    : [anchorBox.max.x + size[0] / 2, anchor.position[1], anchor.position[2]];
+    : [anchorBox.max.x + halfWidth, anchor.position[1], anchor.position[2]];
 
   // Every pass moves beyond at least one stool, so this always ends.
   for (;;) {
-    const candidate = stoolBox({ position, rotation: [0, 0, 0] }, size);
+    const candidate = stoolBox({ position, rotation }, size);
     const blockers = boxes.filter((box) => overlaps(candidate, box));
     if (blockers.length === 0) return position;
 
     if (direction === 'up') {
       position[1] = Math.max(...blockers.map((box) => box.max.y));
     } else {
-      position[0] = Math.max(...blockers.map((box) => box.max.x)) + size[0] / 2;
+      position[0] = Math.max(...blockers.map((box) => box.max.x)) + halfWidth;
     }
   }
 }

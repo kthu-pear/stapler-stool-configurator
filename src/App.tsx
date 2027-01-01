@@ -157,8 +157,9 @@ function App() : React.JSX.Element {
     const anchorId = selectedIds[selectedIds.length - 1];
     const anchor = stools.find((stool) => stool.id === anchorId) ?? stools[stools.length - 1];
     const position = findVacantPosition(stools, anchor, direction, stoolSize);
+    const rotation = anchor?.rotation ?? [0, 0, 0];
     const id = nextId.current++;
-    dispatch({ type: 'edit', stools: [...stools, { id, position, rotation: [0, 0, 0], groupId: null }] });
+    dispatch({ type: 'edit', stools: [...stools, { id, position, rotation, groupId: null }] });
     setSelectedIds([id]);
   };
 
