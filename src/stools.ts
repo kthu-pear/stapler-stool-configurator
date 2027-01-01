@@ -29,8 +29,8 @@ export function stoolBox({ position: [x, y, z], rotation }: Pick<Stool, 'positio
   );
 }
 
-function overlaps(a: THREE.Box3, b: THREE.Box3): boolean {
-  return (['x', 'y', 'z'] as const).every(
+function overlaps(a: THREE.Box3, b: THREE.Box3, axes: ('x' | 'y' | 'z')[] = ['x', 'y', 'z']): boolean {
+  return axes.every(
     (axis) => a.min[axis] < b.max[axis] - TOLERANCE && b.min[axis] < a.max[axis] - TOLERANCE,
   );
 }
@@ -64,6 +64,16 @@ export function findVacantPosition(
       position[0] = Math.max(...blockers.map((box) => box.max.x)) + halfWidth;
     }
   }
+}
+
+/** How high a stool rests at this spot: on the highest stool below it, or on the floor. */
+export function findRestingHeight(stools: Stool[], spot: Pick<Stool, 'position' | 'rotation'>, size: Vec3): number {
+  const box = stoolBox(spot, size);
+  const tops = stools
+    .map((stool) => stoolBox(stool, size))
+    .filter((other) => other.max.y <= box.min.y + TOLERANCE && overlaps(box, other, ['x', 'z']))
+    .map((other) => other.max.y);
+  return Math.max(0, ...tops);
 }
 
 /** Add every stool that shares a group with one of the given stools. */

@@ -1,20 +1,27 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import type { ThreeEvent } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { rotatedSize, type Vec3 } from '../stools';
-import { EDITING_AID } from '../savePicture';
+import { EDITING_AID, FALLING } from '../savePicture';
+
+const PAUSE = 0.35; // Seconds a new stool hangs in the air before it falls
+const GRAVITY = 12; // Softer than real gravity, so the fall is easy to see
+const BOUNCE = 0.25; // Share of the speed kept after hitting the ground
+const MIN_BOUNCE_SPEED = 0.5;
 
 type ModelProps = {
   position: Vec3;
   rotation: Vec3;
+  /** How far above its position the stool starts when it is added */
+  dropHeight: number;
   selected: boolean;
   onSizeChange: (size: Vec3) => void;
   onPointerDown: (event: ThreeEvent<PointerEvent>) => void;
   onClick: (event: ThreeEvent<MouseEvent>) => void;
 };
 
-export default function Model({ position, rotation, selected, onSizeChange, onPointerDown, onClick }: ModelProps) {
+export default function Model({ position, rotation, dropHeight, selected, onSizeChange, onPointerDown, onClick }: ModelProps) {
   const { scene } = useGLTF('/Stool.glb');
       // Clone the scene graph for this specific instance safely
   const clonedScene = useMemo(() => {
@@ -64,20 +71,46 @@ export default function Model({ position, rotation, selected, onSizeChange, onPo
 
   const height = rotatedSize(clonedScene.size, rotation)[1];
 
+  const fallingRef = useRef<THREE.Group>(null);
+  const fall = useRef({ height: dropHeight, speed: 0, pause: PAUSE });
+
+  useFrame((_, delta) => {
+    const state = fall.current;
+    if (!fallingRef.current) return;
+
+    if (state.height > 0) {
+      const step = Math.min(delta, 0.05); // Keep the fall smooth after a slow frame
+      if (state.pause > 0) {
+        state.pause -= step;
+      } else {
+        state.speed += GRAVITY * step;
+        state.height -= state.speed * step;
+        if (state.height <= 0) {
+          const bounceSpeed = state.speed * BOUNCE;
+          state.speed = -bounceSpeed;
+          state.height = bounceSpeed > MIN_BOUNCE_SPEED ? 0.0001 : 0;
+        }
+      }
+    }
+    fallingRef.current.position.y = state.height;
+  });
+
   return (
     <group position={[position[0], position[1] + height / 2, position[2]]}>
-      <group rotation={rotation}>
-        <primitive
-          object={clonedScene.model}
-          onPointerDown={onPointerDown}
-          onClick={onClick}
-        />
-        {selected && (
-          <mesh name={EDITING_AID}>
-            <boxGeometry args={clonedScene.size} />
-            <meshBasicMaterial color="#2563eb" wireframe />
-          </mesh>
-        )}
+      <group name={FALLING} ref={fallingRef}>
+        <group rotation={rotation}>
+          <primitive
+            object={clonedScene.model}
+            onPointerDown={onPointerDown}
+            onClick={onClick}
+          />
+          {selected && (
+            <mesh name={EDITING_AID}>
+              <boxGeometry args={clonedScene.size} />
+              <meshBasicMaterial color="#2563eb" wireframe />
+            </mesh>
+          )}
+        </group>
       </group>
     </group>
   );

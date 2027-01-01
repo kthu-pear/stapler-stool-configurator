@@ -9,6 +9,8 @@ const FONT = "'Space Grotesk', sans-serif";
 
 /** Objects with this name help with editing and are left out of the saved picture. */
 export const EDITING_AID = 'editing-aid';
+/** Groups with this name are offset while a stool falls. Saved pictures show it landed. */
+export const FALLING = 'falling';
 
 /** Render only the stools, seen from the current angle and zoomed to fit. */
 export function renderDesign(
@@ -44,6 +46,7 @@ export function renderDesign(
   const hidden: THREE.Object3D[] = [];
   scene.traverse((object) => {
     if (object.name === EDITING_AID && object.visible) hidden.push(object);
+    if (object.name === FALLING) object.position.y = 0; // The next frame continues the fall
   });
   const size = gl.getSize(new THREE.Vector2());
   const pixelRatio = gl.getPixelRatio();

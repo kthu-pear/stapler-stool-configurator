@@ -12,7 +12,7 @@ import IntroDialog from './components/IntroDialog'
 import SaveDialog from './components/SaveDialog'
 
 import Model from './components/Model';
-import { findVacantPosition, rotateStools, stoolBox, withGroupMembers, type Vec3 } from './stools';
+import { findRestingHeight, findVacantPosition, rotateStools, stoolBox, withGroupMembers, type Vec3 } from './stools';
 import { historyReducer } from './history';
 import { EDITING_AID, renderDesign } from './savePicture';
 
@@ -47,6 +47,9 @@ function App() : React.JSX.Element {
   const nextId = useRef(1);
   // Known once the 3D model has loaded
   const [stoolSize, setStoolSize] = useState<Vec3 | null>(null);
+
+  // The stool added last, and how far it falls before it lands
+  const [drop, setDrop] = useState<{ id: number; height: number } | null>(null);
 
   // The last id is the most recently selected stool. Groups are always selected as a whole.
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -156,9 +159,16 @@ function App() : React.JSX.Element {
 
     const anchorId = selectedIds[selectedIds.length - 1];
     const anchor = stools.find((stool) => stool.id === anchorId) ?? stools[stools.length - 1];
-    const position = findVacantPosition(stools, anchor, direction, stoolSize);
+    const spot = findVacantPosition(stools, anchor, direction, stoolSize);
     const rotation = anchor?.rotation ?? [0, 0, 0];
     const id = nextId.current++;
+
+    // Store where the stool lands. The fall itself is only an animation.
+    const restingHeight = direction === "side"
+      ? findRestingHeight(stools, { position: spot, rotation }, stoolSize)
+      : spot[1];
+    const position: Vec3 = [spot[0], restingHeight, spot[2]];
+    setDrop({ id, height: spot[1] - restingHeight });
     dispatch({ type: 'edit', stools: [...stools, { id, position, rotation, groupId: null }] });
     setSelectedIds([id]);
   };
@@ -199,6 +209,7 @@ function App() : React.JSX.Element {
   const stepHistory = useCallback((type: 'undo' | 'redo') => {
     drag.current = null;
     dispatch({ type });
+    setDrop(null); // A stool that comes back is already on the ground
     // Groups and stools may differ in the restored state
     setSelectedIds([]);
   }, []);
@@ -399,7 +410,7 @@ function App() : React.JSX.Element {
           <directionalLight position={[5, 5, 5]} intensity={1.5} />
           
           {stools.map(({ id, position, rotation }) => (
-            <Model key={id} position={position} rotation={rotation} selected={selectedIds.includes(id)} onSizeChange={setStoolSize} onPointerDown={(e) => {
+            <Model key={id} position={position} rotation={rotation} dropHeight={drop?.id === id ? drop.height : 0} selected={selectedIds.includes(id)} onSizeChange={setStoolSize} onPointerDown={(e) => {
               e.stopPropagation();
               if (activeTool !== "select" || e.shiftKey || e.button !== 0) return;
 
