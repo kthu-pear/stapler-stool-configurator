@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 3000; /* Above the toolbar */
 }
 
 .control-buttons {
@@ -41,6 +41,18 @@
   padding: 8px;
 
   background-color: var(--white);
+}
+
+/* Leave room for the round pan button on phones */
+@media (max-width: 480px) {
+  .control-buttons {
+    left: 16px;
+    transform: none;
+  }
+
+  .control-buttons .btn {
+    padding: 10px 12px;
+  }
 }
 
 .tooltip {

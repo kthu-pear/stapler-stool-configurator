@@ -1,6 +1,6 @@
 .configuration-panel {
     position: absolute;
-    top: 500px;
+    bottom: 84px; /* Clears the round pan button and the toolbar */
     right: 16px;
     background: white;
     border-radius: 8px;
@@ -15,12 +15,16 @@
 }
 
 .configuration-panel .button-group {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
 }
 
 .configuration-panel button {
     min-width: 96px;
     padding: 6px 10px;
+}
+
+.configuration-panel .delete-button {
+    grid-column: 1 / -1;
 }

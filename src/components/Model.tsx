@@ -2,17 +2,19 @@ import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
+import { rotatedSize, type Vec3 } from '../stools';
+import { EDITING_AID } from '../savePicture';
 
 type ModelProps = {
-  position: [number, number, number];
-  rotation: [number, number, number];
+  position: Vec3;
+  rotation: Vec3;
   selected: boolean;
-  onHeightChange: (height: number) => void;
+  onSizeChange: (size: Vec3) => void;
   onPointerDown: (event: ThreeEvent<PointerEvent>) => void;
   onClick: (event: ThreeEvent<MouseEvent>) => void;
 };
 
-export default function Model({ position, rotation, selected, onHeightChange, onPointerDown, onClick }: ModelProps) {
+export default function Model({ position, rotation, selected, onSizeChange, onPointerDown, onClick }: ModelProps) {
   const { scene } = useGLTF('/Stool.glb');
       // Clone the scene graph for this specific instance safely
   const clonedScene = useMemo(() => {
@@ -52,16 +54,18 @@ export default function Model({ position, rotation, selected, onHeightChange, on
     const centeredBounds = new THREE.Box3().setFromObject(modelClone);
     return {
       model: modelClone,
-      size: centeredBounds.getSize(new THREE.Vector3()),
+      size: centeredBounds.getSize(new THREE.Vector3()).toArray() as Vec3,
     };
   }, [scene]);
 
   useEffect(() => {
-    onHeightChange(clonedScene.size.y);
-  }, [clonedScene.size.y, onHeightChange]);
+    onSizeChange(clonedScene.size);
+  }, [clonedScene.size, onSizeChange]);
+
+  const height = rotatedSize(clonedScene.size, rotation)[1];
 
   return (
-    <group position={[position[0], position[1] + clonedScene.size.y / 2, position[2]]}>
+    <group position={[position[0], position[1] + height / 2, position[2]]}>
       <group rotation={rotation}>
         <primitive
           object={clonedScene.model}
@@ -69,8 +73,8 @@ export default function Model({ position, rotation, selected, onHeightChange, on
           onClick={onClick}
         />
         {selected && (
-          <mesh>
-            <boxGeometry args={[clonedScene.size.x, clonedScene.size.y, clonedScene.size.z]} />
+          <mesh name={EDITING_AID}>
+            <boxGeometry args={clonedScene.size} />
             <meshBasicMaterial color="#2563eb" wireframe />
           </mesh>
         )}

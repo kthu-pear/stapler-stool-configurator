@@ -1,36 +1,17 @@
-import { toPng } from 'html-to-image';
-
 import '../styles/TopBar.css'
 
 // Icons
-import { PiExportBold } from "react-icons/pi";
+import { PiDownloadSimpleBold } from "react-icons/pi";
 import { PiInfo } from "react-icons/pi";
 
 interface TopBarProps {
     setIsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    workspaceRef: React.RefObject<HTMLDivElement | null>;
+    handleSave: () => void;
+    canSave: boolean;
 }
-function TopBar ({ setIsDialogOpen, workspaceRef } : TopBarProps) {
-    const handleExport = async () => {
-        if (workspaceRef.current === null) return;
-
-        try {
-        // 1. Convert the DOM element to a PNG data URL
-        const dataUrl = await toPng(workspaceRef.current, { cacheBust: true });
-
-        // 2. Create a temporary download link
-        const link = document.createElement('a');
-        link.download = 'Stapler-stool-configuration.png';
-        link.href = dataUrl;
-
-        // 3. Trigger the file download
-        link.click();
-        } catch (error) {
-        console.error('Oops, something went wrong!', error);
-        }
-    };
+function TopBar ({ setIsDialogOpen, handleSave, canSave } : TopBarProps) {
     return (
-        <div className="box-wrapper" ref={workspaceRef}>
+        <div className="box-wrapper">
             <div className="button-group">
                 <button className="btn btn-secondary" 
                     onClick={() => setIsDialogOpen(true)}
@@ -40,9 +21,9 @@ function TopBar ({ setIsDialogOpen, workspaceRef } : TopBarProps) {
                 </button>
                 
             </div>
-            <button className="btn btn-secondary" onClick={handleExport}>
-                <PiExportBold />
-                Export
+            <button className="btn btn-secondary" onClick={handleSave} disabled={!canSave}>
+                <PiDownloadSimpleBold />
+                Save configuration
             </button>
         </div>
     )
